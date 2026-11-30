@@ -24,11 +24,11 @@ export function ToastProvider({ children }: { children: React.ReactNode }) {
 
   const showToast = useCallback((message: string, type: ToastType = "success") => {
     const id = Math.random().toString(36).substring(2, 9);
-    setToasts((prev) => [...prev, { id, message, type }]);
+    setToasts((prev) => [...prev.slice(-2), { id, message, type }]);
 
     setTimeout(() => {
       setToasts((prev) => prev.filter((t) => t.id !== id));
-    }, 2800);
+    }, 3200);
   }, []);
 
   const removeToast = (id: string) => {
@@ -39,28 +39,31 @@ export function ToastProvider({ children }: { children: React.ReactNode }) {
     <ToastContext.Provider value={{ showToast }}>
       {children}
 
-      {/* Floating Toast Notification Stack */}
-      <div className="fixed bottom-6 left-1/2 -translate-x-1/2 z-[100] flex flex-col items-center gap-2 pointer-events-none px-4 w-full max-w-sm">
+      {/* Floating Toast Notification Stack (clears MobileBottomDock on mobile) */}
+      <div
+        aria-live="polite"
+        className="fixed bottom-24 md:bottom-8 left-1/2 -translate-x-1/2 z-[100] flex flex-col items-center gap-2 pointer-events-none px-4 w-full max-w-sm"
+      >
         <AnimatePresence>
           {toasts.map((toast) => (
             <motion.div
               key={toast.id}
-              initial={{ opacity: 0, y: 24, scale: 0.9 }}
+              initial={{ opacity: 0, y: 20, scale: 0.94 }}
               animate={{ opacity: 1, y: 0, scale: 1 }}
-              exit={{ opacity: 0, y: 16, scale: 0.9 }}
-              transition={{ type: "spring", stiffness: 400, damping: 25 }}
-              className="pointer-events-auto flex items-center gap-3 px-4 py-2.5 rounded-full bg-[#0B0F1A]/90 backdrop-blur-xl border border-[#2E6BFF]/40 text-white shadow-[0_10px_35px_rgba(0,0,0,0.7),0_0_20px_rgba(46,107,255,0.35)] text-xs font-medium"
+              exit={{ opacity: 0, y: 12, scale: 0.94 }}
+              transition={{ type: "spring", stiffness: 400, damping: 28 }}
+              className="pointer-events-auto flex items-center gap-3 px-4 py-2.5 rounded-full bg-[var(--bg-modal)] border border-[var(--border-glow)] text-[var(--text-primary)] shadow-[var(--shadow-modal)] text-xs font-medium max-w-full"
             >
               {toast.type === "success" ? (
-                <div className="w-5 h-5 rounded-full bg-emerald-500/20 border border-emerald-500/40 flex items-center justify-center text-emerald-400 shrink-0">
+                <div className="w-5 h-5 rounded-full bg-emerald-500/15 border border-emerald-500/40 flex items-center justify-center text-emerald-500 shrink-0">
                   <CheckCircle2 className="w-3.5 h-3.5" />
                 </div>
               ) : toast.type === "error" ? (
-                <div className="w-5 h-5 rounded-full bg-red-500/20 border border-red-500/40 flex items-center justify-center text-red-400 shrink-0">
+                <div className="w-5 h-5 rounded-full bg-red-500/15 border border-red-500/40 flex items-center justify-center text-red-500 shrink-0">
                   <X className="w-3.5 h-3.5" />
                 </div>
               ) : (
-                <div className="w-5 h-5 rounded-full bg-[#2E6BFF]/20 border border-[#2E6BFF]/40 flex items-center justify-center text-[#00D2FF] shrink-0">
+                <div className="w-5 h-5 rounded-full bg-[#2E6BFF]/15 border border-[#2E6BFF]/40 flex items-center justify-center text-[var(--accent-cyan)] shrink-0">
                   <Sparkles className="w-3.5 h-3.5" />
                 </div>
               )}
@@ -68,8 +71,9 @@ export function ToastProvider({ children }: { children: React.ReactNode }) {
               <span className="truncate">{toast.message}</span>
 
               <button
+                type="button"
                 onClick={() => removeToast(toast.id)}
-                className="text-[#8B93A7] hover:text-white transition-colors ml-1 p-0.5"
+                className="text-[var(--text-muted)] hover:text-[var(--text-primary)] transition-colors ml-1 p-0.5 shrink-0"
                 aria-label="Dismiss notification"
               >
                 <X className="w-3 h-3" />

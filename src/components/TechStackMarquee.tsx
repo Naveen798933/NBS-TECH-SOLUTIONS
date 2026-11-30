@@ -2,189 +2,174 @@
 "use client";
 
 import React, { useState } from "react";
-import { motion, AnimatePresence } from "framer-motion";
-import { Sparkles, Layers } from "lucide-react";
-import { easing, duration } from "@/motion/tokens";
+import { Layers, Info } from "lucide-react";
 
 type TechItem = {
   name: string;
+  code: string;
+  color: string;
   category: "Frontend" | "Backend" | "AI/ML" | "DevOps" | "Tools";
   proficiency: "Expert" | "Proficient" | "Familiar";
   usage: string;
-  icon?: string;  // emoji fallback for speed
 };
 
 const techStack: TechItem[] = [
   // Frontend
-  { name: "React 18", category: "Frontend", proficiency: "Expert", usage: "Primary SPA framework for web apps", icon: "⚛️" },
-  { name: "Next.js", category: "Frontend", proficiency: "Expert", usage: "Full-stack React framework (App Router)", icon: "▲" },
-  { name: "TypeScript", category: "Frontend", proficiency: "Proficient", usage: "Typed superset used across web projects", icon: "𝘛𝘚" },
-  { name: "Tailwind CSS", category: "Frontend", proficiency: "Expert", usage: "Utility-first CSS framework", icon: "💨" },
-  { name: "Three.js", category: "Frontend", proficiency: "Familiar", usage: "3D interactive UI elements for SkillTrix", icon: "🔷" },
-  { name: "Framer Motion", category: "Frontend", proficiency: "Proficient", usage: "Animation library for React UIs", icon: "✦" },
+  { name: "React 18", code: "Re", color: "#61DAFB", category: "Frontend", proficiency: "Expert", usage: "Primary SPA architecture for web platforms" },
+  { name: "Next.js", code: "Nx", color: "#38BDF8", category: "Frontend", proficiency: "Expert", usage: "Full-stack React framework with App Router" },
+  { name: "TypeScript", code: "TS", color: "#3178C6", category: "Frontend", proficiency: "Proficient", usage: "End-to-end type safety across web & APIs" },
+  { name: "Tailwind CSS", code: "TW", color: "#06B6D4", category: "Frontend", proficiency: "Expert", usage: "Utility-first design systems and responsive UI" },
+  { name: "Three.js", code: "3D", color: "#A78BFA", category: "Frontend", proficiency: "Familiar", usage: "Interactive 3D elements built for SkillTrix LMS" },
+  { name: "Framer Motion", code: "FM", color: "#EC4899", category: "Frontend", proficiency: "Proficient", usage: "Purposeful micro-interactions & transitions" },
   // Backend
-  { name: "Node.js", category: "Backend", proficiency: "Expert", usage: "Core JavaScript runtime for APIs", icon: "🟢" },
-  { name: "Express.js", category: "Backend", proficiency: "Expert", usage: "Minimal Node.js REST API framework", icon: "🚀" },
-  { name: "Flask", category: "Backend", proficiency: "Expert", usage: "Python microframework for ML services", icon: "🌐" },
-  { name: "Socket.io", category: "Backend", proficiency: "Proficient", usage: "Real-time bidirectional event streaming", icon: "⚡" },
-  { name: "MongoDB", category: "Backend", proficiency: "Proficient", usage: "Document store for LogicVeda backend", icon: "🍃" },
-  { name: "Redis", category: "Backend", proficiency: "Proficient", usage: "In-memory cache and task queue storage", icon: "🔴" },
-  { name: "MySQL", category: "Backend", proficiency: "Proficient", usage: "Relational DB for MailForge SaaS", icon: "🐬" },
-  { name: "Supabase", category: "Backend", proficiency: "Familiar", usage: "Auth and Postgres backend for SkillTrix", icon: "⚡" },
+  { name: "Node.js", code: "Nd", color: "#22C55E", category: "Backend", proficiency: "Expert", usage: "Event-driven JavaScript runtime for backend APIs" },
+  { name: "Express.js", code: "Ex", color: "#94A3B8", category: "Backend", proficiency: "Expert", usage: "RESTful API routing and middleware pipelines" },
+  { name: "Flask", code: "Fl", color: "#38BDF8", category: "Backend", proficiency: "Expert", usage: "Python API backend for MailForge & ResumeAI Pro" },
+  { name: "Socket.io", code: "WS", color: "#F59E0B", category: "Backend", proficiency: "Proficient", usage: "Bidirectional real-time collaboration sync" },
+  { name: "MongoDB", code: "Mg", color: "#10B981", category: "Backend", proficiency: "Proficient", usage: "Document storage for LogicVeda collaboration data" },
+  { name: "Redis", code: "Rd", color: "#EF4444", category: "Backend", proficiency: "Proficient", usage: "In-memory pub/sub cache and Celery broker" },
+  { name: "MySQL", code: "My", color: "#0EA5E9", category: "Backend", proficiency: "Proficient", usage: "Relational persistence for MailForge SaaS" },
+  { name: "Supabase", code: "Sb", color: "#34D399", category: "Backend", proficiency: "Familiar", usage: "Postgres + Auth layer powering SkillTrix LMS" },
   // AI/ML
-  { name: "Python", category: "AI/ML", proficiency: "Expert", usage: "Primary language for ML/AI workloads", icon: "🐍" },
-  { name: "Google Gemini", category: "AI/ML", proficiency: "Expert", usage: "LLM API for conversational AI bots", icon: "🔷" },
-  { name: "OpenAI GPT-4o", category: "AI/ML", proficiency: "Proficient", usage: "AI content generation in MailForge Pro", icon: "🤖" },
-  { name: "Streamlit", category: "AI/ML", proficiency: "Proficient", usage: "Fast Python UI for AI demos", icon: "📊" },
-  { name: "Scikit-learn", category: "AI/ML", proficiency: "Proficient", usage: "ML model training and evaluation", icon: "🧠" },
-  { name: "NLTK / spaCy", category: "AI/ML", proficiency: "Familiar", usage: "NLP parsing for ResumeAI Pro", icon: "📝" },
+  { name: "Python", code: "Py", color: "#3B82F6", category: "AI/ML", proficiency: "Expert", usage: "Core backend language for AI, ML, and automation" },
+  { name: "Google Gemini", code: "Gm", color: "#60A5FA", category: "AI/ML", proficiency: "Expert", usage: "LLM integration for conversational AI assistants" },
+  { name: "OpenAI GPT-4o", code: "AI", color: "#10B981", category: "AI/ML", proficiency: "Proficient", usage: "Automated email copy generation in MailForge Pro" },
+  { name: "Streamlit", code: "St", color: "#F43F5E", category: "AI/ML", proficiency: "Proficient", usage: "Rapid Python interfaces for AI & ML prototypes" },
+  { name: "Scikit-learn", code: "SK", color: "#FB923C", category: "AI/ML", proficiency: "Proficient", usage: "Supervised predictive modeling & evaluation" },
+  { name: "NLTK / spaCy", code: "NL", color: "#00D2FF", category: "AI/ML", proficiency: "Familiar", usage: "NLP parsing and keyword scoring in ResumeAI Pro" },
   // DevOps
-  { name: "Docker", category: "DevOps", proficiency: "Expert", usage: "Containerization for production deploy", icon: "🐳" },
-  { name: "GitHub Actions", category: "DevOps", proficiency: "Proficient", usage: "CI/CD pipeline automation", icon: "🔄" },
-  { name: "AWS", category: "DevOps", proficiency: "Familiar", usage: "Cloud infrastructure and deployment", icon: "☁️" },
-  { name: "Vercel", category: "DevOps", proficiency: "Proficient", usage: "Next.js deployment platform", icon: "▲" },
+  { name: "Docker", code: "Dk", color: "#0EA5E9", category: "DevOps", proficiency: "Expert", usage: "Containerized production deployment & parity" },
+  { name: "CI/CD Pipelines", code: "CI", color: "#8B5CF6", category: "DevOps", proficiency: "Proficient", usage: "Automated testing and deployment workflows" },
+  { name: "AWS", code: "AW", color: "#F59E0B", category: "DevOps", proficiency: "Familiar", usage: "Cloud infrastructure (AWS Certified Developer)" },
+  { name: "Vercel", code: "Vc", color: "#94A3B8", category: "DevOps", proficiency: "Proficient", usage: "Zero-config edge hosting for Next.js apps" },
   // Tools
-  { name: "n8n", category: "Tools", proficiency: "Expert", usage: "Visual workflow automation platform", icon: "🔗" },
-  { name: "Git / GitHub", category: "Tools", proficiency: "Expert", usage: "Version control for all projects", icon: "🐙" },
-  { name: "Yjs CRDT", category: "Tools", proficiency: "Proficient", usage: "Conflict-free real-time collab in LogicVeda", icon: "🔁" },
-  { name: "Playwright", category: "Tools", proficiency: "Familiar", usage: "E2E browser testing for LogicVeda", icon: "🎭" },
-  { name: "Celery", category: "Tools", proficiency: "Proficient", usage: "Async task queue for MailForge backend", icon: "⚙️" },
-  { name: "Razorpay", category: "Tools", proficiency: "Familiar", usage: "Payment gateway for SkillTrix LMS", icon: "💳" },
+  { name: "n8n", code: "n8", color: "#F43F5E", category: "Tools", proficiency: "Expert", usage: "Automated multi-step workflows and webhooks" },
+  { name: "Git / GitHub", code: "Gt", color: "#F97316", category: "Tools", proficiency: "Expert", usage: "Version control and team code review" },
+  { name: "Yjs CRDT", code: "Yj", color: "#2E6BFF", category: "Tools", proficiency: "Proficient", usage: "Conflict-free collaborative editing in LogicVeda" },
+  { name: "Playwright", code: "PW", color: "#22C55E", category: "Tools", proficiency: "Familiar", usage: "End-to-end automated browser test suites" },
+  { name: "Celery", code: "Ce", color: "#84CC16", category: "Tools", proficiency: "Proficient", usage: "Distributed asynchronous task workers" },
+  { name: "Razorpay", code: "Rz", color: "#3B82F6", category: "Tools", proficiency: "Familiar", usage: "Integrated checkout processing for SkillTrix" },
 ];
 
 const filterCategories = ["All", "Frontend", "Backend", "AI/ML", "DevOps", "Tools"] as const;
-type FilterCategory = typeof filterCategories[number];
+type FilterCategory = (typeof filterCategories)[number];
 
-const proficiencyColors = {
-  Expert: "#34D399",
+const proficiencyColors: Record<TechItem["proficiency"], string> = {
+  Expert: "#10B981",
   Proficient: "#2E6BFF",
   Familiar: "#F59E0B",
 };
 
-function TechChip({ item, showTooltip }: { item: TechItem; showTooltip: boolean }) {
+function TechChip({
+  item,
+  isSelected,
+  onInspect,
+}: {
+  item: TechItem;
+  isSelected: boolean;
+  onInspect: (item: TechItem) => void;
+}) {
   return (
-    <div className="tooltip-wrapper shrink-0">
-      <div
-        className="flex items-center gap-2.5 px-4 py-2.5 rounded-xl bg-[#0B0F1A]/90 border border-white/[0.08] hover:border-[#2E6BFF]/40 hover:bg-[#0E1424] transition-all duration-200 cursor-default shadow-sm"
+    <button
+      type="button"
+      onMouseEnter={() => onInspect(item)}
+      onFocus={() => onInspect(item)}
+      onClick={() => onInspect(item)}
+      className={`shrink-0 flex items-center gap-2.5 px-3.5 py-2.5 rounded-xl border transition-all duration-200 text-left focus:outline-none focus-visible:ring-2 focus-visible:ring-[#2E6BFF] ${
+        isSelected
+          ? "bg-[#2E6BFF]/12 border-[#2E6BFF]/50 shadow-sm"
+          : "bg-[var(--bg-surface)] border-[var(--border-hairline)] hover:border-[#2E6BFF]/40"
+      }`}
+    >
+      <span
+        className="w-7 h-7 rounded-lg flex items-center justify-center font-mono text-[11px] font-bold shrink-0 border"
+        style={{
+          color: item.color,
+          backgroundColor: `${item.color}16`,
+          borderColor: `${item.color}35`,
+        }}
+        aria-hidden="true"
       >
-        <span className="text-base select-none" aria-hidden>{item.icon}</span>
-        <div>
-          <div className="text-xs font-semibold text-white whitespace-nowrap">{item.name}</div>
-          <div className="flex items-center gap-1 mt-0.5">
-            <div
-              className="w-1.5 h-1.5 rounded-full shrink-0"
-              style={{ backgroundColor: proficiencyColors[item.proficiency] }}
-            />
-            <span className="text-[9px] font-mono uppercase tracking-wider" style={{ color: proficiencyColors[item.proficiency] }}>
-              {item.proficiency}
-            </span>
-          </div>
+        {item.code}
+      </span>
+      <div>
+        <div className="text-xs font-semibold text-[var(--text-primary)] whitespace-nowrap">
+          {item.name}
+        </div>
+        <div className="flex items-center gap-1 mt-0.5">
+          <span
+            className="w-1.5 h-1.5 rounded-full shrink-0"
+            style={{ backgroundColor: proficiencyColors[item.proficiency] }}
+          />
+          <span
+            className="text-[9.5px] font-mono uppercase tracking-wider"
+            style={{ color: proficiencyColors[item.proficiency] }}
+          >
+            {item.proficiency}
+          </span>
         </div>
       </div>
-      {showTooltip && (
-        <div className="tooltip-box text-center">
-          <div className="text-xs font-bold text-white mb-0.5">{item.name}</div>
-          <div className="text-[10px] text-[#8B93A7] leading-snug">{item.usage}</div>
-          <div className="mt-1 text-[9px] font-mono uppercase" style={{ color: proficiencyColors[item.proficiency] }}>
-            {item.proficiency} · {item.category}
-          </div>
-        </div>
-      )}
-    </div>
-  );
-}
-
-function MarqueeRow({ items, reverse = false }: { items: TechItem[]; reverse?: boolean }) {
-  const doubled = [...items, ...items];
-  return (
-    <div className="marquee-row overflow-hidden relative">
-      <motion.div
-        className="flex gap-3"
-        animate={{ x: reverse ? ["-50%", "0%"] : ["0%", "-50%"] }}
-        initial={{ x: reverse ? "-50%" : "0%" }}
-        transition={{
-          duration: items.length * 2.8,
-          ease: "linear",
-          repeat: Infinity,
-        }}
-        style={{ width: "max-content" }}
-      >
-        {doubled.map((item, i) => (
-          <TechChip key={`${item.name}-${i}`} item={item} showTooltip={true} />
-        ))}
-      </motion.div>
-    </div>
+    </button>
   );
 }
 
 export default function TechStackMarquee() {
   const [activeFilter, setActiveFilter] = useState<FilterCategory>("All");
+  const [inspected, setInspected] = useState<TechItem>(techStack[0]);
 
-  const filtered = activeFilter === "All"
-    ? techStack
-    : techStack.filter((t) => t.category === activeFilter);
+  const filtered =
+    activeFilter === "All"
+      ? techStack
+      : techStack.filter((t) => t.category === activeFilter);
 
-  const row1 = filtered.filter((_, i) => i % 3 === 0);
-  const row2 = filtered.filter((_, i) => i % 3 === 1);
-  const row3 = filtered.filter((_, i) => i % 3 === 2);
+  const row1 = techStack.filter((_, i) => i % 2 === 0);
+  const row2 = techStack.filter((_, i) => i % 2 === 1);
 
   return (
-    <section id="tech-stack" className="relative py-20 sm:py-28 border-t border-white/[0.06] bg-[#05070D] scroll-mt-20 overflow-hidden">
-      {/* Background Glow */}
-      <div className="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 w-[600px] h-[200px] bg-[#2E6BFF]/10 blur-[120px] pointer-events-none" />
-
-      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 mb-12 space-y-8">
+    <section
+      id="tech-stack"
+      className="relative py-20 sm:py-28 border-t border-[var(--border-subtle)] bg-[var(--bg-primary)] scroll-mt-20 overflow-hidden"
+    >
+      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 space-y-8">
         {/* Header */}
-        <motion.div
-          initial={{ opacity: 0, y: 20 }}
-          whileInView={{ opacity: 1, y: 0 }}
-          viewport={{ once: true }}
-          transition={{ duration: duration.base, ease: easing.standard }}
-          className="text-center space-y-4"
-        >
-          <div className="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full bg-[#0B0F1A] border border-white/10 text-xs font-mono uppercase tracking-widest text-[#00D2FF]">
-            <Sparkles className="w-3.5 h-3.5" />
-            <span>Technology Stack</span>
+        <div className="text-center space-y-3">
+          <div className="text-xs font-mono uppercase tracking-[0.2em] text-[var(--accent-cyan)] font-semibold">
+            06 / Technology Ecosystem
           </div>
 
-          <h2 className="text-2xl sm:text-4xl font-extrabold tracking-tight text-white leading-tight">
-            Technologies We Master &amp;{" "}
+          <h2 className="font-display text-3xl sm:text-4xl font-extrabold tracking-tight text-[var(--text-primary)] leading-tight">
+            Tools &amp; Frameworks We{" "}
             <span className="text-transparent bg-clip-text bg-gradient-to-r from-[#2E6BFF] to-[#00D2FF]">
-              Deploy
+              Ship With
             </span>
           </h2>
 
-          <p className="text-base text-[#8B93A7] max-w-xl mx-auto">
-            {techStack.length}+ technologies spanning frontend, backend, AI/ML, DevOps, and tooling.
-            Hover any chip for usage context.
+          <p className="text-sm sm:text-base text-[var(--text-muted)] max-w-xl mx-auto">
+            {techStack.length} production technologies across frontend, backend, applied AI, and
+            DevOps. Hover or select any chip below to inspect usage.
           </p>
-        </motion.div>
-
-        {/* Proficiency Legend */}
-        <div className="flex items-center justify-center gap-5 flex-wrap text-xs">
-          {Object.entries(proficiencyColors).map(([level, color]) => (
-            <div key={level} className="flex items-center gap-1.5 text-[#8B93A7]">
-              <div className="w-2 h-2 rounded-full" style={{ backgroundColor: color }} />
-              <span>{level}</span>
-            </div>
-          ))}
         </div>
 
         {/* Filter Tabs */}
         <div className="overflow-x-auto scrollbar-hide -mx-4 px-4 sm:mx-0 sm:px-0">
-          <div className="flex items-center gap-2 mx-auto justify-center min-w-max sm:min-w-0 sm:flex-wrap" role="tablist">
+          <div
+            className="flex items-center gap-2 mx-auto justify-center min-w-max sm:min-w-0 sm:flex-wrap"
+            role="tablist"
+            aria-label="Filter technologies by category"
+          >
             {filterCategories.map((cat) => {
               const isActive = activeFilter === cat;
               return (
                 <button
                   key={cat}
+                  type="button"
                   role="tab"
                   aria-selected={isActive}
                   onClick={() => setActiveFilter(cat)}
                   className={`flex items-center gap-1.5 shrink-0 px-3.5 py-1.5 rounded-full text-xs font-semibold border transition-all duration-200 ${
                     isActive
-                      ? "bg-[#2E6BFF] text-white border-white/20 shadow-[0_0_16px_rgba(46,107,255,0.4)]"
-                      : "bg-[#0B0F1A] text-[#8B93A7] border-white/[0.08] hover:text-white hover:border-white/20"
+                      ? "btn-electric"
+                      : "bg-[var(--bg-surface)] text-[var(--text-muted)] border-[var(--border-hairline)] hover:text-[var(--text-primary)]"
                   }`}
                 >
                   {cat === "All" && <Layers className="w-3 h-3" />}
@@ -196,24 +181,99 @@ export default function TechStackMarquee() {
         </div>
       </div>
 
-      {/* 3 Marquee Rows */}
-      <AnimatePresence mode="wait">
-        <motion.div
-          key={activeFilter}
-          initial={{ opacity: 0 }}
-          animate={{ opacity: 1 }}
-          exit={{ opacity: 0 }}
-          className="space-y-4 px-2"
-        >
-          {row1.length > 0 && <MarqueeRow items={row1} reverse={false} />}
-          {row2.length > 0 && <MarqueeRow items={row2} reverse={true} />}
-          {row3.length > 0 && <MarqueeRow items={row3} reverse={false} />}
-        </motion.div>
-      </AnimatePresence>
+      {/* Show 2 smooth marquee rows for "All", and a clean static grid for filtered views */}
+      {activeFilter === "All" ? (
+        <div className="relative mt-10 space-y-3.5">
+          {[
+            { items: row1, reverse: false },
+            { items: row2, reverse: true },
+          ].map((row, rowIdx) => (
+            <div key={rowIdx} className="marquee-row overflow-hidden">
+              <div
+                className={`flex gap-3 w-max ${
+                  row.reverse ? "animate-marquee-reverse" : "animate-marquee"
+                }`}
+              >
+                {[...row.items, ...row.items].map((item, idx) => (
+                  <TechChip
+                    key={`${item.name}-${idx}`}
+                    item={item}
+                    isSelected={inspected.name === item.name}
+                    onInspect={setInspected}
+                  />
+                ))}
+              </div>
+            </div>
+          ))}
 
-      {/* Gradient masks */}
-      <div className="absolute inset-y-0 left-0 w-24 bg-gradient-to-r from-[#05070D] to-transparent pointer-events-none z-10" />
-      <div className="absolute inset-y-0 right-0 w-24 bg-gradient-to-l from-[#05070D] to-transparent pointer-events-none z-10" />
+          {/* Edge fades matching active theme */}
+          <div className="absolute inset-y-0 left-0 w-16 sm:w-24 bg-gradient-to-r from-[var(--bg-primary)] to-transparent pointer-events-none z-10" />
+          <div className="absolute inset-y-0 right-0 w-16 sm:w-24 bg-gradient-to-l from-[var(--bg-primary)] to-transparent pointer-events-none z-10" />
+        </div>
+      ) : (
+        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 mt-10">
+          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3.5">
+            {filtered.map((item) => (
+              <div
+                key={item.name}
+                onMouseEnter={() => setInspected(item)}
+                className="p-4 rounded-2xl surface-card flex items-start gap-3"
+              >
+                <span
+                  className="w-9 h-9 rounded-xl flex items-center justify-center font-mono text-xs font-bold shrink-0 border"
+                  style={{
+                    color: item.color,
+                    backgroundColor: `${item.color}16`,
+                    borderColor: `${item.color}35`,
+                  }}
+                >
+                  {item.code}
+                </span>
+                <div className="min-w-0">
+                  <div className="flex items-center gap-2">
+                    <span className="text-sm font-bold text-[var(--text-primary)]">
+                      {item.name}
+                    </span>
+                    <span
+                      className="text-[10px] font-mono uppercase"
+                      style={{ color: proficiencyColors[item.proficiency] }}
+                    >
+                      {item.proficiency}
+                    </span>
+                  </div>
+                  <p className="text-xs text-[var(--text-muted)] mt-1 leading-relaxed">
+                    {item.usage}
+                  </p>
+                </div>
+              </div>
+            ))}
+          </div>
+        </div>
+      )}
+
+      {/* Non-Clipped Live Inspector Bar */}
+      <div className="max-w-3xl mx-auto px-4 sm:px-6 lg:px-8 mt-8">
+        <div className="p-3.5 sm:px-5 rounded-2xl surface-card flex flex-wrap items-center justify-between gap-3">
+          <div className="flex items-center gap-3 min-w-0">
+            <Info className="w-4 h-4 text-[var(--accent-cyan)] shrink-0" />
+            <div className="text-xs leading-snug">
+              <span className="font-bold text-[var(--text-primary)]">{inspected.name}:</span>{" "}
+              <span className="text-[var(--text-secondary)]">{inspected.usage}</span>
+            </div>
+          </div>
+
+          <span
+            className="px-2.5 py-0.5 rounded-full text-[10px] font-mono uppercase font-semibold border shrink-0"
+            style={{
+              color: proficiencyColors[inspected.proficiency],
+              borderColor: `${proficiencyColors[inspected.proficiency]}40`,
+              backgroundColor: `${proficiencyColors[inspected.proficiency]}12`,
+            }}
+          >
+            {inspected.proficiency} &bull; {inspected.category}
+          </span>
+        </div>
+      </div>
     </section>
   );
 }

@@ -2,18 +2,23 @@
 
 export type Service = {
   id: string;
+  contactServiceId: "web-dev" | "software-dev" | "ai-ml" | "full-stack" | "automation" | "business-site";
   number: string;
   title: string;
   tagline: string;
   description: string;
   capabilities: string[];
+  deliveryEstimate: string;
+  tierLabel: string;
   iconName: "Globe" | "Cpu" | "Sparkles" | "Layers" | "Workflow" | "Briefcase";
+  accentColor: string;
   gradient: string;
 };
 
 export const services: Service[] = [
   {
     id: "web-development",
+    contactServiceId: "web-dev",
     number: "01",
     title: "Web Development",
     tagline: "Modern responsive websites & high-performance web applications",
@@ -25,11 +30,15 @@ export const services: Service[] = [
       "Accessible Semantic Markup & SEO Optimization",
       "High-Conversion Commercial & Landing Portals",
     ],
+    deliveryEstimate: "1–3 Weeks",
+    tierLabel: "Core Offering",
     iconName: "Globe",
+    accentColor: "#2E6BFF",
     gradient: "from-blue-500/20 via-cyan-500/10 to-transparent",
   },
   {
     id: "software-development",
+    contactServiceId: "software-dev",
     number: "02",
     title: "Software Development",
     tagline: "Scalable software solutions for real-world engineering requirements",
@@ -41,11 +50,15 @@ export const services: Service[] = [
       "Modular Desktop & Enterprise Tools",
       "Robust Error Handling & Telemetry Logging",
     ],
+    deliveryEstimate: "2–4 Weeks",
+    tierLabel: "Systems",
     iconName: "Cpu",
+    accentColor: "#F59E0B",
     gradient: "from-indigo-500/20 via-blue-500/10 to-transparent",
   },
   {
     id: "ai-machine-learning",
+    contactServiceId: "ai-ml",
     number: "03",
     title: "AI & Machine Learning",
     tagline: "AI-powered applications, automation & intelligent predictive systems",
@@ -57,11 +70,15 @@ export const services: Service[] = [
       "Supervised Machine Learning & Predictive Modeling",
       "NLP Resume & Text Parsing (NLTK & spaCy)",
     ],
+    deliveryEstimate: "2–4 Weeks",
+    tierLabel: "Custom AI",
     iconName: "Sparkles",
+    accentColor: "#A78BFA",
     gradient: "from-purple-500/20 via-blue-500/10 to-transparent",
   },
   {
     id: "fullstack-development",
+    contactServiceId: "full-stack",
     number: "04",
     title: "Full-Stack Development",
     tagline: "End-to-end frontend, backend & resilient database development",
@@ -73,11 +90,15 @@ export const services: Service[] = [
       "Real-Time WebSockets & Yjs CRDT Collaboration",
       "Redis Caching & Asynchronous Task Queuing",
     ],
+    deliveryEstimate: "3–5 Weeks",
+    tierLabel: "End-to-End",
     iconName: "Layers",
+    accentColor: "#00D2FF",
     gradient: "from-sky-500/20 via-indigo-500/10 to-transparent",
   },
   {
     id: "automation",
+    contactServiceId: "automation",
     number: "05",
     title: "Automation",
     tagline: "Workflow automation, async tasks & productivity engineering",
@@ -89,11 +110,15 @@ export const services: Service[] = [
       "Automated Bulk Messaging & Notification Systems",
       "Continuous Integration & Dockerized Workflows",
     ],
+    deliveryEstimate: "1–2 Weeks",
+    tierLabel: "Rapid ROI",
     iconName: "Workflow",
+    accentColor: "#10B981",
     gradient: "from-cyan-500/20 via-blue-500/10 to-transparent",
   },
   {
     id: "business-solutions",
+    contactServiceId: "business-site",
     number: "06",
     title: "Business Solutions",
     tagline: "Professional digital solutions for organizations & scaling startups",
@@ -105,7 +130,10 @@ export const services: Service[] = [
       "Client-Side Authentication & Validation",
       "Clean Analytics & Operational Dashboards",
     ],
+    deliveryEstimate: "1–3 Weeks",
+    tierLabel: "Growth Ready",
     iconName: "Briefcase",
+    accentColor: "#F97316",
     gradient: "from-emerald-500/20 via-blue-500/10 to-transparent",
   },
 ];

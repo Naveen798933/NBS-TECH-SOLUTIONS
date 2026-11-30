@@ -1,37 +1,47 @@
 // src/components/Navbar.tsx
 "use client";
 
-import React, { useState, useEffect } from "react";
-import Image from "next/image";
+import React, { useState, useEffect, useRef } from "react";
 import { motion, AnimatePresence } from "framer-motion";
 import { Menu, X, ArrowUpRight, Sun, Moon, Sparkles, Phone, MessageCircle } from "lucide-react";
+import BrandLogo from "@/components/BrandLogo";
+import { teamMembers } from "@/data/team";
 import { easing } from "@/motion/tokens";
+import { useModalAccessibility } from "@/hooks/useModalAccessibility";
 
-const navLinks = [
+export const navLinks = [
   { name: "Home", href: "#hero" },
   { name: "About", href: "#about" },
   { name: "Services", href: "#services" },
   { name: "Team", href: "#team" },
   { name: "Projects", href: "#projects" },
+  { name: "Proof", href: "#proof" },
   { name: "Tech Stack", href: "#tech-stack" },
   { name: "Contact", href: "#contact" },
 ];
 
 type NavbarProps = {
+  activeSection: string;
   isDark: boolean;
   onToggleTheme: () => void;
-  onOpenPromptStudio?: () => void;
+  onOpenScopeStudio?: () => void;
 };
 
-export default function Navbar({ isDark, onToggleTheme, onOpenPromptStudio }: NavbarProps) {
+export default function Navbar({
+  activeSection,
+  isDark,
+  onToggleTheme,
+  onOpenScopeStudio,
+}: NavbarProps) {
   const [isScrolled, setIsScrolled] = useState(false);
-  const [activeSection, setActiveSection] = useState("hero");
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
   const [scrollProgress, setScrollProgress] = useState(0);
-  const [daysLeft] = useState(() => {
-    const q4End = new Date("2026-12-31T23:59:59");
-    return Math.max(0, Math.ceil((q4End.getTime() - Date.now()) / 86400000));
-  });
+  const drawerRef = useRef<HTMLDivElement>(null);
+
+  const naveen = teamMembers.find((m) => m.id === "naveen");
+  const satish = teamMembers.find((m) => m.id === "satish");
+
+  useModalAccessibility(mobileMenuOpen, () => setMobileMenuOpen(false), drawerRef);
 
   useEffect(() => {
     const handleScroll = () => {
@@ -40,71 +50,42 @@ export default function Navbar({ isDark, onToggleTheme, onOpenPromptStudio }: Na
       if (totalScroll > 0) {
         setScrollProgress(Math.min(100, Math.max(0, (window.scrollY / totalScroll) * 100)));
       }
-      const sections = navLinks.map((link) => link.href.substring(1));
-      const scrollPosition = window.scrollY + 140;
-      for (let i = sections.length - 1; i >= 0; i--) {
-        const el = document.getElementById(sections[i]);
-        if (el && el.offsetTop <= scrollPosition) {
-          setActiveSection(sections[i]);
-          break;
-        }
-      }
     };
+
+    handleScroll();
     window.addEventListener("scroll", handleScroll, { passive: true });
     return () => window.removeEventListener("scroll", handleScroll);
   }, []);
-
-  const sectionProgress = navLinks.findIndex(
-    (l) => l.href.substring(1) === activeSection
-  );
 
   return (
     <header
       className={`fixed top-0 left-0 right-0 z-50 transition-all duration-300 ${
         isScrolled
-          ? "bg-[#05070D]/85 backdrop-blur-xl border-b border-white/[0.07] py-3 shadow-[0_8px_32px_rgba(0,0,0,0.5)]"
+          ? "bg-[var(--bg-glass-nav)] backdrop-blur-xl border-b border-[var(--border-subtle)] py-3 shadow-[var(--shadow-card)]"
           : "bg-transparent py-4 sm:py-5"
       }`}
     >
-      {/* Scroll Progress Bar */}
-      <div className="absolute top-0 left-0 right-0 h-[2.5px] bg-white/[0.03] overflow-hidden">
+      {/* Top Scroll Progress Bar */}
+      <div className="absolute top-0 left-0 right-0 h-[2px] bg-[var(--border-subtle)] overflow-hidden">
         <div
-          className="h-full bg-gradient-to-r from-[#2E6BFF] via-[#5B8CFF] to-[#00D2FF] shadow-[0_0_10px_#00D2FF] transition-[width] duration-150 ease-out"
+          className="h-full bg-gradient-to-r from-[#2E6BFF] via-[#5B8CFF] to-[#00D2FF] transition-[width] duration-150 ease-out"
           style={{ width: `${scrollProgress}%` }}
         />
       </div>
 
-      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 flex items-center justify-between">
-        {/* Brand Logo */}
+      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 flex items-center justify-between gap-4">
+        {/* Brand Logo (Transparent SVG) */}
         <a
           href="#hero"
-          className="group flex items-center gap-2.5 sm:gap-3 focus:outline-none focus-visible:ring-2 focus-visible:ring-[#2E6BFF] rounded-lg p-0.5"
+          className="group flex items-center focus:outline-none focus-visible:ring-2 focus-visible:ring-[#2E6BFF] rounded-xl p-1 -ml-1 transition-transform duration-200 hover:scale-[1.02]"
           aria-label="NBS Tech Solutions Home"
         >
-          <div className="relative h-8 sm:h-10 px-2 sm:px-2.5 py-1 rounded-xl bg-white flex items-center shadow-[0_0_20px_rgba(46,107,255,0.35)] border border-white/40 transition-transform duration-200 group-hover:scale-105">
-            <Image
-              src="/images/logo.png"
-              alt="NBS Tech Solutions Logo"
-              width={140}
-              height={40}
-              className="h-6 sm:h-8 w-auto object-contain"
-              priority
-            />
-          </div>
-          <div className="hidden sm:flex flex-col">
-            <span className="text-sm sm:text-base font-bold tracking-tight text-white flex items-center gap-1.5">
-              NBS TECH SOLUTIONS
-              <span className="inline-block w-1.5 h-1.5 rounded-full bg-[#2E6BFF] animate-pulse" />
-            </span>
-            <span className="text-[10px] uppercase tracking-widest text-[#8B93A7] font-medium">
-              Innovate • Develop • Grow
-            </span>
-          </div>
+          <BrandLogo size="md" showWordmark showTagline />
         </a>
 
         {/* Desktop Nav Links */}
         <nav
-          className="hidden md:flex items-center gap-1 p-1 rounded-full bg-[#0B0F1A]/70 backdrop-blur-md border border-white/[0.08]"
+          className="hidden lg:flex items-center gap-0.5 p-1 rounded-full bg-[var(--bg-surface)] backdrop-blur-md border border-[var(--border-hairline)]"
           aria-label="Primary Navigation"
         >
           {navLinks.map((link) => {
@@ -113,17 +94,17 @@ export default function Navbar({ isDark, onToggleTheme, onOpenPromptStudio }: Na
               <a
                 key={link.name}
                 href={link.href}
-                className={`relative px-4 py-1.5 text-xs font-medium rounded-full transition-colors duration-200 ${
+                className={`relative px-3.5 py-1.5 text-xs font-medium rounded-full transition-colors duration-200 ${
                   isActive
-                    ? "text-white font-semibold"
-                    : "text-[#8B93A7] hover:text-white"
+                    ? "text-[var(--text-primary)] font-semibold"
+                    : "text-[var(--text-muted)] hover:text-[var(--text-primary)]"
                 }`}
               >
                 {isActive && (
                   <motion.div
                     layoutId="activeNavBackground"
-                    className="absolute inset-0 rounded-full bg-gradient-to-r from-[#2E6BFF]/25 to-[#2E6BFF]/10 border border-[#2E6BFF]/40 shadow-[0_0_12px_rgba(46,107,255,0.25)]"
-                    transition={{ type: "spring", stiffness: 300, damping: 30 }}
+                    className="absolute inset-0 rounded-full bg-[#2E6BFF]/15 border border-[#2E6BFF]/35"
+                    transition={{ type: "spring", stiffness: 320, damping: 30 }}
                   />
                 )}
                 <span className="relative z-10">{link.name}</span>
@@ -134,36 +115,24 @@ export default function Navbar({ isDark, onToggleTheme, onOpenPromptStudio }: Na
 
         {/* Desktop Right Actions */}
         <div className="hidden md:flex items-center gap-2">
-          {/* Pro Developer Studio Pill */}
-          {onOpenPromptStudio && (
+          {onOpenScopeStudio && (
             <button
               type="button"
-              onClick={onOpenPromptStudio}
-              className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full bg-gradient-to-r from-[#2E6BFF]/15 to-[#00D2FF]/15 hover:from-[#2E6BFF]/30 hover:to-[#00D2FF]/30 border border-[#2E6BFF]/40 text-xs font-bold text-[#00D2FF] shadow-[0_0_15px_rgba(46,107,255,0.25)] transition-all hover:scale-105"
-              title="Open Pro Developer AI Studio"
+              onClick={onOpenScopeStudio}
+              className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-full bg-[#2E6BFF]/10 hover:bg-[#2E6BFF]/20 border border-[#2E6BFF]/35 text-xs font-semibold text-[var(--accent-cyan)] transition-all hover:-translate-y-0.5 focus:outline-none focus-visible:ring-2 focus-visible:ring-[#2E6BFF]"
+              title="Open Interactive Scope & Cost Studio"
             >
-              <Sparkles className="w-3.5 h-3.5 text-[#00D2FF] animate-pulse" />
-              <span>AI Studio</span>
+              <Sparkles className="w-3.5 h-3.5" />
+              <span>Scope Studio</span>
             </button>
           )}
 
-          {/* Countdown chip */}
-          <div className="hidden lg:inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full bg-[#0B0F1A]/80 border border-orange-500/30 text-xs font-semibold text-orange-400 countdown-chip">
-            <span className="font-mono">{daysLeft}d</span>
-            <span className="text-orange-400/70 font-normal">Q4 2026</span>
-          </div>
-
-          {/* Available now */}
-          <div className="hidden lg:inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full bg-[#0B0F1A]/80 border border-emerald-500/25 text-xs font-semibold text-emerald-400">
-            <span className="w-2 h-2 rounded-full bg-emerald-400 live-dot-pulse" />
-            <span>Available Now</span>
-          </div>
-
           {/* Theme toggle */}
           <button
+            type="button"
             onClick={onToggleTheme}
-            className="p-2 rounded-xl bg-white/[0.04] hover:bg-white/10 border border-white/10 text-[#8B93A7] hover:text-white transition-all"
-            aria-label="Toggle light/dark mode"
+            className="p-2 rounded-xl bg-[var(--bg-pill)] hover:bg-[var(--bg-pill-hover)] border border-[var(--border-hairline)] text-[var(--text-muted)] hover:text-[var(--text-primary)] transition-all focus:outline-none focus-visible:ring-2 focus-visible:ring-[#2E6BFF]"
+            aria-label={isDark ? "Switch to light mode" : "Switch to dark mode"}
             title={isDark ? "Switch to Light Mode" : "Switch to Dark Mode"}
           >
             <AnimatePresence mode="wait">
@@ -173,7 +142,7 @@ export default function Navbar({ isDark, onToggleTheme, onOpenPromptStudio }: Na
                   initial={{ rotate: -90, opacity: 0 }}
                   animate={{ rotate: 0, opacity: 1 }}
                   exit={{ rotate: 90, opacity: 0 }}
-                  transition={{ duration: 0.2 }}
+                  transition={{ duration: 0.18 }}
                 >
                   <Sun className="w-4 h-4" />
                 </motion.div>
@@ -183,7 +152,7 @@ export default function Navbar({ isDark, onToggleTheme, onOpenPromptStudio }: Na
                   initial={{ rotate: 90, opacity: 0 }}
                   animate={{ rotate: 0, opacity: 1 }}
                   exit={{ rotate: -90, opacity: 0 }}
-                  transition={{ duration: 0.2 }}
+                  transition={{ duration: 0.18 }}
                 >
                   <Moon className="w-4 h-4" />
                 </motion.div>
@@ -193,42 +162,41 @@ export default function Navbar({ isDark, onToggleTheme, onOpenPromptStudio }: Na
 
           <a
             href="#contact"
-            className="group relative inline-flex items-center gap-2 px-4 py-2 text-xs font-semibold text-white rounded-full bg-gradient-to-r from-[#2E6BFF] to-[#1B4ED8] hover:from-[#3D79FF] hover:to-[#2257F6] border border-white/20 shadow-[0_0_20px_rgba(46,107,255,0.4)] hover:shadow-[0_0_28px_rgba(46,107,255,0.6)] transition-all duration-200 hover:-translate-y-0.5"
+            className="btn-electric group inline-flex items-center gap-1.5 px-4 py-2 text-xs font-semibold rounded-full focus:outline-none focus-visible:ring-2 focus-visible:ring-[#2E6BFF]"
           >
-            <span>Let&apos;s Talk</span>
+            <span>Start a Project</span>
             <ArrowUpRight className="w-3.5 h-3.5 transition-transform duration-200 group-hover:translate-x-0.5 group-hover:-translate-y-0.5" />
           </a>
         </div>
 
-        {/* Mobile Header Right Actions (Clean In-Flow layout) */}
-        <div className="flex md:hidden items-center gap-2">
-          {/* Quick AI Studio Trigger for Mobile */}
-          {onOpenPromptStudio && (
+        {/* Mobile / Tablet Header Actions */}
+        <div className="flex lg:hidden items-center gap-2">
+          {onOpenScopeStudio && (
             <button
               type="button"
-              onClick={onOpenPromptStudio}
-              className="flex items-center gap-1 px-2.5 py-1.5 rounded-full bg-gradient-to-r from-[#2E6BFF]/20 to-[#00D2FF]/20 border border-[#2E6BFF]/40 text-[#00D2FF] text-[11px] font-bold shadow-[0_0_12px_rgba(46,107,255,0.25)] touch-press"
-              aria-label="Open AI Studio"
+              onClick={onOpenScopeStudio}
+              className="md:hidden flex items-center gap-1 px-2.5 py-1.5 rounded-full bg-[#2E6BFF]/15 border border-[#2E6BFF]/35 text-[var(--accent-cyan)] text-[11px] font-semibold touch-press"
+              aria-label="Open Scope Studio"
             >
-              <Sparkles className="w-3.5 h-3.5 text-[#00D2FF] animate-pulse" />
-              <span>Studio</span>
+              <Sparkles className="w-3.5 h-3.5" />
+              <span>Scope</span>
             </button>
           )}
 
-          {/* Mobile Theme Toggle */}
           <button
+            type="button"
             onClick={onToggleTheme}
-            className="p-2 rounded-xl bg-white/[0.04] border border-white/10 text-[#8B93A7] hover:text-white transition-all touch-press"
-            aria-label="Toggle theme"
+            className="md:hidden p-2 rounded-xl bg-[var(--bg-pill)] border border-[var(--border-hairline)] text-[var(--text-muted)] hover:text-[var(--text-primary)] transition-all touch-press"
+            aria-label={isDark ? "Switch to light mode" : "Switch to dark mode"}
           >
             {isDark ? <Sun className="w-4 h-4" /> : <Moon className="w-4 h-4" />}
           </button>
 
-          {/* Mobile Menu Toggle */}
           <button
-            onClick={() => setMobileMenuOpen(!mobileMenuOpen)}
-            className="p-2 rounded-xl bg-[#0B0F1A] border border-white/10 text-white hover:border-[#2E6BFF]/40 focus:outline-none transition-all touch-press"
-            aria-label={mobileMenuOpen ? "Close menu" : "Open menu"}
+            type="button"
+            onClick={() => setMobileMenuOpen((prev) => !prev)}
+            className="p-2 rounded-xl bg-[var(--bg-surface)] border border-[var(--border-hairline)] text-[var(--text-primary)] hover:border-[#2E6BFF]/40 focus:outline-none focus-visible:ring-2 focus-visible:ring-[#2E6BFF] transition-all touch-press"
+            aria-label={mobileMenuOpen ? "Close navigation menu" : "Open navigation menu"}
             aria-expanded={mobileMenuOpen}
           >
             {mobileMenuOpen ? <X className="w-5 h-5" /> : <Menu className="w-5 h-5" />}
@@ -236,122 +204,113 @@ export default function Navbar({ isDark, onToggleTheme, onOpenPromptStudio }: Na
         </div>
       </div>
 
-      {/* Section progress dots */}
-      {isScrolled && (
-        <motion.div
-          initial={{ opacity: 0 }}
-          animate={{ opacity: 1 }}
-          className="hidden md:flex items-center justify-center gap-1.5 mt-1.5 pb-1"
-        >
-          {navLinks.map((_, idx) => (
-            <a
-              key={idx}
-              href={navLinks[idx].href}
-              className={`nav-progress-dot ${idx === sectionProgress ? "active" : ""}`}
-              aria-label={`Go to ${navLinks[idx].name}`}
-            />
-          ))}
-        </motion.div>
-      )}
-
-      {/* Full-screen Mobile Menu Overlay */}
+      {/* Full-screen Mobile & Tablet Drawer */}
       <AnimatePresence>
         {mobileMenuOpen && (
           <motion.div
+            ref={drawerRef}
+            role="dialog"
+            aria-modal="true"
+            aria-label="Site navigation"
             initial={{ opacity: 0 }}
             animate={{ opacity: 1 }}
             exit={{ opacity: 0 }}
-            transition={{ duration: 0.25 }}
-            className="md:hidden fixed inset-0 z-50 bg-[#05070D]/98 backdrop-blur-2xl flex flex-col overflow-y-auto safe-bottom"
+            transition={{ duration: 0.2 }}
+            className="lg:hidden fixed inset-0 z-50 bg-[var(--bg-primary)]/98 backdrop-blur-2xl flex flex-col overflow-y-auto safe-bottom"
           >
-            {/* Close button */}
-            <div className="flex items-center justify-between px-6 pt-5 pb-3 border-b border-white/[0.06]">
-              <div className="h-8 px-2.5 py-1 rounded-xl bg-white flex items-center">
-                <Image src="/images/logo.png" alt="NBS" width={100} height={28} className="h-6 w-auto object-contain" priority />
-              </div>
+            {/* Header */}
+            <div className="flex items-center justify-between px-6 pt-5 pb-3 border-b border-[var(--border-subtle)]">
+              <BrandLogo size="sm" showWordmark showTagline={false} />
               <button
+                type="button"
                 onClick={() => setMobileMenuOpen(false)}
-                className="p-2 rounded-xl bg-white/[0.06] border border-white/10 text-white"
+                className="p-2 rounded-xl bg-[var(--bg-pill)] border border-[var(--border-hairline)] text-[var(--text-primary)]"
+                aria-label="Close navigation menu"
               >
                 <X className="w-5 h-5" />
               </button>
             </div>
 
-            {/* Quick AI Studio Banner inside Menu */}
-            {onOpenPromptStudio && (
+            {/* Scope Studio Banner */}
+            {onOpenScopeStudio && (
               <div className="px-6 pt-4">
                 <button
                   type="button"
                   onClick={() => {
                     setMobileMenuOpen(false);
-                    onOpenPromptStudio();
+                    onOpenScopeStudio();
                   }}
-                  className="w-full p-3.5 rounded-2xl bg-gradient-to-r from-[#2E6BFF]/20 via-[#00D2FF]/15 to-[#2E6BFF]/10 border border-[#2E6BFF]/40 flex items-center justify-between text-left"
+                  className="w-full p-3.5 rounded-2xl bg-[#2E6BFF]/10 border border-[#2E6BFF]/35 flex items-center justify-between text-left"
                 >
                   <div className="flex items-center gap-2.5">
-                    <div className="w-8 h-8 rounded-xl bg-[#2E6BFF] flex items-center justify-center text-white shadow-[0_0_12px_#2E6BFF]">
+                    <div className="w-8 h-8 rounded-xl bg-[#2E6BFF] flex items-center justify-center text-white">
                       <Sparkles className="w-4 h-4" />
                     </div>
                     <div>
-                      <div className="text-xs font-bold text-white flex items-center gap-1.5">
-                        Pro Developer AI Studio
-                        <span className="text-[9px] font-mono px-1.5 py-0.2 rounded bg-emerald-500/20 text-emerald-400">NEW</span>
+                      <div className="text-xs font-bold text-[var(--text-primary)]">
+                        Interactive Scope &amp; Cost Studio
                       </div>
-                      <div className="text-[10px] text-[#8B93A7]">Generate system prompt &amp; project brief</div>
+                      <div className="text-[11px] text-[var(--text-muted)]">
+                        Estimate timeline, stack &amp; brief in 60s
+                      </div>
                     </div>
                   </div>
-                  <ArrowUpRight className="w-4 h-4 text-[#00D2FF]" />
+                  <ArrowUpRight className="w-4 h-4 text-[var(--accent-cyan)]" />
                 </button>
               </div>
             )}
 
             {/* Links */}
-            <nav className="flex-1 flex flex-col justify-center px-6 py-4 space-y-1.5" role="navigation">
+            <nav className="flex-1 flex flex-col justify-center px-6 py-4 space-y-1.5" aria-label="Mobile Navigation">
               {navLinks.map((link, idx) => {
                 const isActive = activeSection === link.href.substring(1);
                 return (
                   <motion.a
                     key={link.name}
                     href={link.href}
-                    initial={{ opacity: 0, x: -20 }}
+                    initial={{ opacity: 0, x: -16 }}
                     animate={{ opacity: 1, x: 0 }}
-                    transition={{ delay: idx * 0.04, duration: 0.3, ease: easing.standard }}
+                    transition={{ delay: idx * 0.03, duration: 0.24, ease: easing.standard }}
                     onClick={() => setMobileMenuOpen(false)}
-                    className={`flex items-center justify-between px-4 py-3 rounded-2xl text-base font-bold transition-all ${
+                    className={`flex items-center justify-between px-4 py-3 rounded-2xl text-base font-semibold transition-all ${
                       isActive
-                        ? "bg-[#2E6BFF]/15 text-[#00D2FF] border border-[#2E6BFF]/30"
-                        : "text-white/80 hover:text-white hover:bg-white/[0.04]"
+                        ? "bg-[#2E6BFF]/15 text-[var(--accent-cyan)] border border-[#2E6BFF]/30"
+                        : "text-[var(--text-secondary)] hover:text-[var(--text-primary)] hover:bg-[var(--bg-pill)]"
                     }`}
                   >
                     <span>{link.name}</span>
-                    {isActive && <span className="w-2 h-2 rounded-full bg-[#00D2FF]" />}
+                    {isActive && <span className="w-2 h-2 rounded-full bg-[var(--accent-cyan)]" />}
                   </motion.a>
                 );
               })}
             </nav>
 
             {/* Bottom Quick Contact Strip */}
-            <div className="px-6 pb-6 space-y-3 border-t border-white/[0.06] pt-4">
-              <div className="text-[11px] font-mono uppercase tracking-wider text-[#8B93A7]">
-                Instant Founder Connect
+            <div className="px-6 pb-6 space-y-3 border-t border-[var(--border-subtle)] pt-4">
+              <div className="text-[11px] font-mono uppercase tracking-wider text-[var(--text-muted)]">
+                Direct Founder Connect
               </div>
               <div className="grid grid-cols-2 gap-2">
-                <a
-                  href="tel:+917989335763"
-                  onClick={() => setMobileMenuOpen(false)}
-                  className="flex items-center justify-center gap-1.5 py-2.5 rounded-xl bg-white/[0.04] border border-white/10 text-xs font-semibold text-emerald-400"
-                >
-                  <Phone className="w-3.5 h-3.5" />
-                  <span>Call Naveen</span>
-                </a>
-                <a
-                  href="tel:+918008925730"
-                  onClick={() => setMobileMenuOpen(false)}
-                  className="flex items-center justify-center gap-1.5 py-2.5 rounded-xl bg-white/[0.04] border border-white/10 text-xs font-semibold text-violet-300"
-                >
-                  <Phone className="w-3.5 h-3.5" />
-                  <span>Call Satish</span>
-                </a>
+                {naveen?.contact?.phone && (
+                  <a
+                    href={`tel:${naveen.contact.phone.replace(/\s+/g, "")}`}
+                    onClick={() => setMobileMenuOpen(false)}
+                    className="flex items-center justify-center gap-1.5 py-2.5 rounded-xl bg-[var(--bg-pill)] border border-[var(--border-hairline)] text-xs font-semibold text-emerald-500"
+                  >
+                    <Phone className="w-3.5 h-3.5" />
+                    <span>Call Naveen</span>
+                  </a>
+                )}
+                {satish?.contact?.phone && (
+                  <a
+                    href={`tel:${satish.contact.phone.replace(/\s+/g, "")}`}
+                    onClick={() => setMobileMenuOpen(false)}
+                    className="flex items-center justify-center gap-1.5 py-2.5 rounded-xl bg-[var(--bg-pill)] border border-[var(--border-hairline)] text-xs font-semibold text-[#A78BFA]"
+                  >
+                    <Phone className="w-3.5 h-3.5" />
+                    <span>Call Satish</span>
+                  </a>
+                )}
               </div>
 
               <div className="flex items-center gap-2">
@@ -359,7 +318,7 @@ export default function Navbar({ isDark, onToggleTheme, onOpenPromptStudio }: Na
                   href="https://wa.me/917989335763?text=Hi%20NBS%20Tech%20Solutions,%20I'd%20like%20to%20discuss%20a%20project."
                   target="_blank"
                   rel="noopener noreferrer"
-                  className="flex-1 flex items-center justify-center gap-1.5 py-3 rounded-xl bg-emerald-500/15 border border-emerald-500/30 text-xs font-bold text-emerald-400"
+                  className="flex-1 flex items-center justify-center gap-1.5 py-3 rounded-xl bg-emerald-500/15 border border-emerald-500/30 text-xs font-bold text-emerald-500"
                 >
                   <MessageCircle className="w-4 h-4" />
                   <span>WhatsApp Chat</span>
@@ -368,9 +327,9 @@ export default function Navbar({ isDark, onToggleTheme, onOpenPromptStudio }: Na
                 <a
                   href="#contact"
                   onClick={() => setMobileMenuOpen(false)}
-                  className="flex-1 flex items-center justify-center gap-1.5 py-3 rounded-xl font-bold text-xs text-white bg-gradient-to-r from-[#2E6BFF] to-[#1B4ED8] shadow-[0_0_20px_rgba(46,107,255,0.4)]"
+                  className="btn-electric flex-1 flex items-center justify-center gap-1.5 py-3 rounded-xl font-bold text-xs"
                 >
-                  <span>Let&apos;s Talk</span>
+                  <span>Start a Project</span>
                   <ArrowUpRight className="w-4 h-4" />
                 </a>
               </div>

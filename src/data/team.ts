@@ -156,10 +156,10 @@ export const teamMembers: TeamMember[] = [
     ],
     certifications: [
       "AI & Automation Workshop",
-      "AI AGENTS WORK WORKSHOP",
+      "AI Agents Workshop",
       "Academic Participation Certificates",
-      "ML INTERNSHIP COMPLETION",
-      "HACKATHON PARTICIPATE",
+      "ML Internship Completion",
+      "Hackathon Participant",
     ],
     strengths: [
       "Problem Solving",
