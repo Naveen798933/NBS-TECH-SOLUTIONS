@@ -551,8 +551,8 @@ export const teamMembers: TeamMember[] = [
       "Performance Engineering",
     ],
     links: {
-      github: "https://github.com/KotaNaveen",
-      linkedin: "https://linkedin.com/in/kota-naveen",
+      github: "https://github.com/Naveen798933",
+      linkedin: "https://www.linkedin.com/in/naveen-kota-595924378/",
     },
     resumeFile: "/resumes/Kota_Naveen_Resume.pdf",
     resumeFileName: "Kota_Naveen_Resume.pdf",

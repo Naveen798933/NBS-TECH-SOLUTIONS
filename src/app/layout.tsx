@@ -135,10 +135,10 @@ export default function RootLayout({
               description:
                 "NBS Tech Solutions builds scalable web applications, software systems, and applied AI solutions. Powered by a three-member engineering team in Full-Stack, AI/ML, and Software Architecture.",
               sameAs: [
-                "https://linkedin.com/in/kota-naveen",
+                "https://www.linkedin.com/in/naveen-kota-595924378/",
                 "https://linkedin.com/in/bhovanchandarkokkiligadda",
                 "https://www.linkedin.com/in/bayana-sathish-reddy",
-                "https://github.com/KotaNaveen",
+                "https://github.com/Naveen798933",
               ],
               founder: [
                 { "@type": "Person", name: "Kota Naveen", jobTitle: "Full-Stack Web Developer" },

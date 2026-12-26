@@ -302,8 +302,8 @@ export default function Contact({ prefill }: ContactProps) {
 
               <div className="flex items-center gap-3 pt-2 border-t border-[var(--border-subtle)]">
                 {[
-                  { label: "GitHub", href: "https://github.com/KotaNaveen" },
-                  { label: "LinkedIn", href: "https://linkedin.com/in/kota-naveen" },
+                  { label: "GitHub", href: "https://github.com/Naveen798933" },
+                  { label: "LinkedIn", href: "https://www.linkedin.com/in/naveen-kota-595924378/" },
                 ].map((link) => (
                   <a
                     key={link.label}
